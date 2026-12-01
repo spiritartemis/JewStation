@@ -7,6 +7,7 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { ProductOptions, ProductOptionNote } from "@/components/product/ProductOptions";
 import { AddToCart } from "@/components/cart/AddToCart";
 import { ViewTracker } from "@/components/privacy/ViewTracker";
+import { RecommendationRail } from "@/components/recommend/RecommendationRail";
 import { JsonLdScript } from "@/components/JsonLd";
 import { getAllProducts, getProductBySlug, getProductsByCollection } from "@/lib/products";
 import {
@@ -234,33 +235,18 @@ export default async function ProductPage({ params }: PageProps) {
         </ProductSpecProvider>
       </div>
 
-      {similar.length ? (
-        <section className="mt-sp6">
-          {/* 标题与卡片放进同一个 .shell：原先卡片用 px-sp4 贴着屏幕边，
-              标题却落在 1200px 栏里，1440 宽下两者差 84px，看着像两个区块 */}
-          <div className="shell">
-            <h2 className="text-h2 text-ink">{m.product.similar}</h2>
-            <p className="mt-sp1 text-aux text-muted">{m.product.similarNote}</p>
-
-            {similar.length <= 2 ? (
-              // 1–2 件时用大卡两列，否则横滑条右侧会空掉大半屏
-              <div className="mt-sp4 grid gap-sp5 sm:grid-cols-2">
-                {similar.map((p) => (
-                  <ProductCard key={p.slug} product={p} locale={locale} size="feature" />
-                ))}
-              </div>
-            ) : (
-              <div className="mt-sp4 flex gap-sp4 overflow-x-auto pb-sp2">
-                {similar.map((p) => (
-                  <div key={p.slug} className="w-[46%] shrink-0 sm:w-[220px]">
-                    <ProductCard product={p} locale={locale} />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-      ) : null}
+      {/* Similar Style：服务端先给同品类兜底，同意个性化后换成按标签匹配的结果。
+          excludeSlug 保证不会把自己推荐给自己（B-4.6） */}
+      <div className="mt-sp6">
+        <RecommendationRail
+          title={m.product.similar}
+          description={m.product.similarNote}
+          fallbackProducts={similar}
+          excludeSlug={product.slug}
+          locale={locale}
+          limit={4}
+        />
+      </div>
     </article>
   );
 }

@@ -8,6 +8,7 @@ import { getMessages } from "@/i18n/messages";
 import { ProductRail } from "@/components/home/ProductRail";
 import { StyleGrid } from "@/components/home/StyleGrid";
 import { NewsletterSlot } from "@/components/home/NewsletterSlot";
+import { RecommendationRail } from "@/components/recommend/RecommendationRail";
 import { getNewArrivals, getOneOfAKind, getTrending } from "@/lib/products";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/structured-data";
 
@@ -81,11 +82,13 @@ export default async function HomePage({ params }: PageProps) {
         tone="mist"
       />
       <StyleGrid locale={locale} />
-      {/* 初访默认推荐位：无历史时回退新品（03 §7 兜底策略） */}
-      <ProductRail
+      {/* 初访默认推荐位：无历史时回退新品（B-4.6 / B-4.7）。
+          已同意个性化的人会在挂载后由客户端换成按标签匹配的结果 */}
+      <RecommendationRail
         title={m.home.sections.youMayLike}
-        products={newArrivals.slice(0, 6)}
+        fallbackProducts={newArrivals.slice(0, 6)}
         locale={locale}
+        limit={6}
       />
       <NewsletterSlot locale={locale} />
     </>
